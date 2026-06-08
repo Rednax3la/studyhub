@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDS2414 — Study Hub</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+
+  :root {
+    --bg: #0d0f18;
+    --surface: #131621;
+    --surface2: #1a1d2e;
+    --surface3: #20243a;
+    --border: #2a2f4a;
+    --accent: #6c7fff;
+    --accent2: #ff6b9d;
+    --accent3: #00e5a0;
+    --accent4: #ffb347;
+    --text: #e8eaf6;
+    --text2: #9ba3d4;
+    --text3: #6b74a8;
+    --mark-bg: rgba(108,127,255,0.15);
+    --code-bg: #0a0c14;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(13,15,24,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 64px;
+  }
+  .nav-brand {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700; font-size: 1.1rem;
+    color: var(--accent); letter-spacing: -0.02em;
+  }
+  .nav-brand span { color: var(--accent2); }
+  .nav-tabs {
+    display: flex; gap: 4px;
+  }
+  .nav-tab {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 500;
+    padding: 8px 16px; border-radius: 8px;
+    border: none; cursor: pointer;
+    background: transparent; color: var(--text2);
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .nav-tab:hover { background: var(--surface2); color: var(--text); }
+  .nav-tab.active {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 0 20px rgba(108,127,255,0.3);
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 88px 0 60px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 0 32px; }
+
+  /* PAGE HEADER */
+  .page-header {
+    padding: 40px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .page-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; font-weight: 600;
+    color: var(--accent); letter-spacing: 0.12em;
+    text-transform: uppercase; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .page-label::before {
+    content: ''; width: 24px; height: 2px;
+    background: var(--accent); border-radius: 1px;
+  }
+  .page-title {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700; font-size: 2.4rem;
+    color: var(--text); line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+  .page-title span { color: var(--accent); }
+  .page-subtitle {
+    margin-top: 10px; color: var(--text2);
+    font-size: 0.95rem; font-weight: 300;
+  }
+
+  /* CARDS & SECTIONS */
+  .section { margin-bottom: 40px; }
+  .section-title {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700; font-size: 1.25rem;
+    color: var(--text); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; font-weight: 600;
+    color: var(--accent2); background: rgba(255,107,157,0.1);
+    border: 1px solid rgba(255,107,157,0.25);
+    padding: 2px 8px; border-radius: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .card-accent-blue { border-left: 3px solid var(--accent); }
+  .card-accent-pink { border-left: 3px solid var(--accent2); }
+  .card-accent-green { border-left: 3px solid var(--accent3); }
+  .card-accent-yellow { border-left: 3px solid var(--accent4); }
+
+  /* QUESTION EXAM STYLE */
+  .question-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .question-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+  }
+  .question-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; font-weight: 600;
+    color: var(--accent); letter-spacing: 0.08em;
+    text-transform: uppercase; white-space: nowrap;
+    margin-bottom: 4px;
+  }
+  .question-text {
+    font-size: 0.97rem; color: var(--text);
+    font-weight: 400; line-height: 1.65;
+  }
+  .marks-badge {
+    background: rgba(108,127,255,0.15);
+    border: 1px solid rgba(108,127,255,0.3);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px;
+    white-space: nowrap;
+  }
+  .answer-section {
+    padding: 20px 24px;
+    background: rgba(0,229,160,0.03);
+    border-top: 1px dashed rgba(0,229,160,0.2);
+  }
+  .answer-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; font-weight: 600;
+    color: var(--accent3); letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .answer-label::before { content: '✓ '; }
+  .answer-text {
+    font-size: 0.92rem; color: var(--text2); line-height: 1.75;
+  }
+  .answer-text strong { color: var(--accent3); font-weight: 600; }
+
+  .toggle-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--text2); padding: 6px 14px;
+    border-radius: 6px; cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .toggle-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+  .toggle-btn.revealed { border-color: var(--accent3); color: var(--accent3); }
+
+  /* FORMULA BOXES */
+  .formula-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    margin: 12px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem; color: var(--accent4);
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .formula-box .comment { color: var(--text3); font-style: italic; }
+  .formula-box .result { color: var(--accent3); font-weight: 600; }
+
+  /* CODE BLOCKS */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    margin: 12px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem; line-height: 1.75;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .num { color: #f78c6c; }
+  .cm { color: #546e7a; font-style: italic; }
+  .cls { color: #ffcb6b; }
+
+  /* STEP BOXES */
+  .steps { list-style: none; padding: 0; }
+  .steps li {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 10px 0; border-bottom: 1px solid rgba(42,47,74,0.5);
+    font-size: 0.92rem;
+  }
+  .steps li:last-child { border-bottom: none; }
+  .step-num {
+    min-width: 26px; height: 26px;
+    background: var(--accent); color: #fff;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+    flex-shrink: 0; margin-top: 2px;
+  }
+
+  /* COMPARISON TABLE */
+  .compare-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.88rem; margin: 12px 0;
+  }
+  .compare-table th {
+    background: var(--surface3);
+    color: var(--accent);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700; font-size: 0.8rem;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 12px 16px; text-align: left;
+    border-bottom: 2px solid var(--border);
+  }
+  .compare-table td {
+    padding: 10px 16px; border-bottom: 1px solid rgba(42,47,74,0.5);
+    color: var(--text2); vertical-align: top;
+  }
+  .compare-table tr:hover td { background: rgba(108,127,255,0.04); }
+  .compare-table td:first-child { color: var(--text); font-weight: 500; }
+  .yes { color: var(--accent3) !important; }
+  .no { color: var(--accent2) !important; }
+  .partial { color: var(--accent4) !important; }
+
+  /* TAG PILLS */
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 20px; margin: 2px;
+  }
+  .tag-blue { background: rgba(108,127,255,0.15); color: var(--accent); border: 1px solid rgba(108,127,255,0.25); }
+  .tag-pink { background: rgba(255,107,157,0.15); color: var(--accent2); border: 1px solid rgba(255,107,157,0.25); }
+  .tag-green { background: rgba(0,229,160,0.12); color: var(--accent3); border: 1px solid rgba(0,229,160,0.25); }
+  .tag-yellow { background: rgba(255,179,71,0.12); color: var(--accent4); border: 1px solid rgba(255,179,71,0.25); }
+
+  /* QUICK REVIEW GRID */
+  .quick-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 20px;
+  }
+  @media(max-width:720px) { .quick-grid { grid-template-columns: 1fr; } }
+  .quick-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+  }
+  .quick-card h4 {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700; font-size: 0.85rem;
+    color: var(--accent); margin-bottom: 10px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase; font-size: 0.75rem;
+  }
+  .quick-card p, .quick-card li {
+    font-size: 0.85rem; color: var(--text2); line-height: 1.6;
+  }
+  .quick-card ul { padding-left: 16px; }
+  .quick-card code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem; color: var(--accent4);
+    background: var(--code-bg); padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* ALERT / HIGHLIGHT */
+  .alert {
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    margin: 12px 0; font-size: 0.88rem;
+    border: 1px solid; line-height: 1.6;
+  }
+  .alert-blue { background: rgba(108,127,255,0.08); border-color: rgba(108,127,255,0.25); color: #b0bcff; }
+  .alert-green { background: rgba(0,229,160,0.07); border-color: rgba(0,229,160,0.2); color: #7fffd4; }
+  .alert-yellow { background: rgba(255,179,71,0.07); border-color: rgba(255,179,71,0.2); color: #ffd090; }
+  .alert-pink { background: rgba(255,107,157,0.07); border-color: rgba(255,107,157,0.2); color: #ffb3cc; }
+
+  /* SCENARIO */
+  .scenario-box {
+    background: linear-gradient(135deg, rgba(108,127,255,0.06), rgba(255,107,157,0.04));
+    border: 1px solid rgba(108,127,255,0.2);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+  .scenario-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; font-weight: 700;
+    color: var(--accent); letter-spacing: 0.12em;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .scenario-text { font-size: 0.92rem; color: var(--text2); line-height: 1.7; }
+
+  /* TOPIC NAV for revision */
+  .topic-nav {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px;
+  }
+  .topic-pill {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text2); padding: 7px 16px; border-radius: 20px;
+    font-size: 0.82rem; font-weight: 500; cursor: pointer;
+    transition: all 0.2s; text-decoration: none;
+  }
+  .topic-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* DIVIDERS */
+  .divider {
+    border: none; border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  p { margin-bottom: 10px; }
+  strong { color: var(--text); font-weight: 600; }
+  em { color: var(--accent4); font-style: normal; font-weight: 500; }
+  li { margin-bottom: 4px; }
+  ul, ol { padding-left: 20px; }
+  .answer-text ul, .answer-text ol { padding-left: 20px; margin: 8px 0; }
+
+  /* Scroll anchor offset */
+  .anchor { scroll-margin-top: 80px; }
+
+
+  html { scroll-behavior: smooth; }
+  body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 12px 0;
+  }
+  .table-wrap .compare-table {
+    min-width: 720px;
+  }
+  .study-notes {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0;
+    overflow: hidden;
+  }
+  .study-notes pre {
+    margin: 0;
+    padding: 22px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--text2);
+  }
+
+  @media (max-width: 980px) {
+    nav {
+      height: auto;
+      padding: 14px 16px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .nav-tabs {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+      flex-wrap: nowrap;
+    }
+    .nav-tab {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .page {
+      padding-top: 132px;
+    }
+    .container {
+      padding: 0 18px;
+    }
+    .page-title {
+      font-size: clamp(2rem, 7vw, 3rem);
+    }
+    .question-header,
+    .answer-section,
+    .card,
+    .page-header {
+      padding-left: 18px;
+      padding-right: 18px;
+    }
+    .question-header {
+      flex-direction: column;
+    }
+    .question-header > div:last-child {
+      width: 100%;
+      flex-direction: row !important;
+      justify-content: space-between;
+      align-items: center !important;
+    }
+    .marks-badge {
+      align-self: flex-start;
+    }
+    .compare-table {
+      font-size: 0.82rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .nav-brand {
+      font-size: 1rem;
+    }
+    .nav-tab {
+      font-size: 0.72rem;
+      padding: 7px 12px;
+    }
+    .page-header {
+      padding-top: 28px;
+      margin-bottom: 28px;
+    }
+    .page-title {
+      font-size: 1.95rem;
+      line-height: 1.05;
+    }
+    .page-subtitle {
+      font-size: 0.9rem;
+    }
+    .section-title {
+      font-size: 1.08rem;
+    }
+    .question-text {
+      font-size: 0.92rem;
+    }
+    .code-block,
+    .formula-box {
+      font-size: 0.78rem;
+    }
+    .steps li {
+      gap: 10px;
+    }
+    .quick-grid {
+      grid-template-columns: 1fr;
+    }
+    .study-notes pre {
+      padding: 16px;
+      font-size: 0.74rem;
+      line-height: 1.7;
+    }
+  }
+
+  /* Print */
+  @media print {
+    nav { display: none; }
+    .page { display: block !important; padding-top: 0; }
+    .toggle-btn { display: none; }
+    .answer-section { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">SDS<span>2414</span> · Study Hub</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('cat')">📝 CAT Paper</button>
+    <button class="nav-tab" onclick="showPage('revision')">📚 Revision Guide</button>
+    <button class="nav-tab" onclick="showPage('practice')">🧠 Practice Q&A</button>
+    <button class="nav-tab" onclick="showPage('quickreview')">⚡ 10-Min Review</button>
+    <button class="nav-tab" onclick="showPage('notes')">📄 Full Notes</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 1: CAT PAPER
+═══════════════════════════════════════════════════════ -->
+<div id="page-cat" class="page active">
+<div class="container">
+  <div class="page-header">
+    <div class="page-label">Jomo Kenyatta University of Agriculture and Technology</div>
+    <h1 class="page-title">CAT <span>2025/2026</span></h1>
+    <p class="page-subtitle">SDS2414: Artificial Intelligence Programming and Deep Learning — Full Model Answers</p>
+  </div>
+
+  <div class="alert alert-yellow">
+    <strong>Exam Format:</strong> Click <em>Show Answer</em> on each question to reveal the model answer. Work through the question yourself first, then check. Show all working in calculations for partial marks.
+  </div>
+
+  <!-- Q1a -->
+  <div class="question-block">
+    <div class="question-header">
+      <div>
+        <div class="question-id">Question (a)</div>
+        <div class="question-text">Explain the biological inspiration behind artificial neural networks. Describe how the structure of a biological neuron (dendrites, soma, axon, synapses) maps to components of an artificial neuron.</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-direction:column">
+        <div class="marks-badge">4 marks</div>
+        <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+      </div>
+    </div>
+    <div class="answer-section" style="display:none">
+      <div class="answer-label">Model Answer</div>
+      <div class="answer-text">
+        <strong>Biological neuron → Artificial neuron mapping (1 mark per mapping, up to 4):</strong>
+        <br><br>
+        <strong>Dendrites → Inputs (x₁, x₂, … xₙ):</strong> Dendrites receive electrical signals from other neurons. In an ANN, these correspond to the input values fed into the neuron.
+        <br><br>
+        <strong>Synapses → Weights (w₁, w₂, … wₙ):</strong> Synaptic strength determines how strongly one neuron influences another. Weights in an ANN replicate this — a large positive weight amplifies a signal, a negative weight inhibits it.
+        <br><br>
+        <strong>Soma (cell body) → Weighted sum + bias (z = Σwᵢxᵢ + b):</strong> The soma integrates all incoming signals. In an ANN the soma is modelled by computing the weighted sum and adding a bias term b that shifts the activation threshold.
+        <br><br>
+        <strong>Axon / Action potential → Activation function output:</strong> If the integrated signal exceeds a threshold the neuron "fires" along its axon. In an ANN the activation function (ReLU, sigmoid, etc.) applied to z determines the neuron's output — mimicking the binary fire/don't-fire nature, but allowing a continuous range for learning efficiency.
+        <br><br>
+        <strong>Signal transmission:</strong> Learning in biological systems occurs by strengthening frequently used synaptic connections (Hebbian learning). In ANNs this is analogous to updating weights via gradient descent during backpropagation.
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1b -->
+  <div class="question-block">
+    <div class="question-header">
+      <div>
+        <div class="question-id">Question (b) — Perceptron Calculation</div>
+        <div class="question-text">
+          Given: x₁ = 0.5, x₂ = 0.3, w₁ = 0.4, w₂ = 0.6, b = 0.2<br>
+          <strong>(i)</strong> Calculate the weighted sum z. &nbsp;[1 mark]<br>
+          <strong>(ii)</strong> Apply the sigmoid activation σ(z) = 1/(1+e⁻ᶻ). &nbsp;[2 marks]<br>
+          <strong>(iii)</strong> Explain why activation functions are necessary. &nbsp;[3 marks]
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-direction:column">
+        <div class="marks-badge">6 marks</div>
+        <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+      </div>
+    </div>
+    <div class="answer-section" style="display:none">
+      <div class="answer-label">Model Answer</div>
+      <div class="answer-text">
+        <strong>(i) Weighted sum z: [1 mark]</strong>
+        <div class="formula-box">z = w₁x₁ + w₂x₂ + b
+z = (0.4 × 0.5) + (0.6 × 0.3) + 0.2
+z = 0.20 + 0.18 + 0.20
+<span class="result">z = 0.58</span></div>
+
+        <strong>(ii) Sigmoid output σ(z): [2 marks]</strong>
+        <div class="formula-box">σ(z) = 1 / (1 + e⁻ᶻ)
+σ(0.58) = 1 / (1 + e⁻⁰·⁵⁸)
+       = 1 / (1 + 0.5599)        <span class="comment">← e⁻⁰·⁵⁸ ≈ 0.5599</span>
+       = 1 / 1.5599
+<span class="result">σ(0.58) ≈ 0.641</span>
+<span class="comment">Award 1 mark for correct substitution, 1 mark for correct result</span></div>
+
+        <strong>(iii) Why activation functions are necessary: [3 marks — 1 per point]</strong><br><br>
+        <strong>1. Introduce Non-Linearity:</strong> Without an activation function every layer is just a linear transformation. Composing linear functions always produces another linear function — no matter how many layers you stack, the network can only model linear decision boundaries (straight lines/planes). Non-linear activations allow the network to learn curved, complex boundaries.
+        <br><br>
+        <strong>2. Enable Universal Approximation:</strong> By stacking non-linear layers, ANNs can approximate any continuous function to arbitrary precision (Universal Approximation Theorem). This is impossible with purely linear transformations.
+        <br><br>
+        <strong>3. Control Output Range / Interpretability:</strong> Activation functions map unbounded weighted sums to useful ranges. Sigmoid squashes to (0,1) for probabilities; softmax normalises to a valid probability distribution; ReLU clips negative values to force sparsity and mitigate vanishing gradients.
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1c -->
+  <div class="question-block">
+    <div class="question-header">
+      <div>
+        <div class="question-id">Question (c)</div>
+        <div class="question-text">Describe the backpropagation algorithm, explaining both the forward pass and backward pass. Include the role of the chain rule in computing gradients.</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-direction:column">
+        <div class="marks-badge">5 marks</div>
+        <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+      </div>
+    </div>
+    <div class="answer-section" style="display:none">
+      <div class="answer-label">Model Answer</div>
+      <div class="answer-text">
+        <strong>Forward Pass [2 marks]:</strong>
+        <ul>
+          <li>Input data is fed into the network and flows layer-by-layer toward the output.</li>
+          <li>At each layer: compute pre-activation <code>z = Wx + b</code>, then apply activation <code>a = σ(z)</code>.</li>
+          <li>Intermediate values (z and a at every layer) are stored — these are required by the backward pass.</li>
+          <li>At the output layer, compute the prediction and evaluate the loss function L (e.g., cross-entropy or MSE).</li>
+        </ul>
+        <br>
+        <strong>Backward Pass [2 marks]:</strong>
+        <ul>
+          <li>Starting from the output, compute the gradient of the loss with respect to the output: <code>∂L/∂ŷ</code>.</li>
+          <li>Propagate gradients backward through each layer using the <strong>chain rule</strong>.</li>
+          <li>For each weight w: update rule is <code>w ← w − α · ∂L/∂w</code> where α is the learning rate.</li>
+          <li>Repeat for all layers until the input layer is reached.</li>
+        </ul>
+        <br>
+        <strong>Role of the Chain Rule [1 mark]:</strong><br>
+        The chain rule from calculus decomposes the gradient of the loss with respect to an early-layer weight into a product of local gradients:
+        <div class="formula-box">∂L/∂w₁ = (∂L/∂output) × (∂output/∂hidden₂) × (∂hidden₂/∂hidden₁) × (∂hidden₁/∂w₁)
+
+<span class="comment">General form for layer l weight:</span>
+∂L/∂wˡ = δˡ · aˡ⁻¹       where δˡ = ∂L/∂zˡ (the "error signal" at layer l)</div>
+        This allows efficient reuse of already-computed gradients as we move backward — each layer only needs the gradient from the layer above it.
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1d -->
+  <div class="question-block">
+    <div class="question-header">
+      <div>
+        <div class="question-id">Question (d) — Transformer Architecture</div>
+        <div class="question-text">
+          Describe the Transformer architecture, focusing on:<br>
+          <strong>I.</strong> Self-attention mechanism [2 marks]<br>
+          <strong>II.</strong> Multi-head attention [1 mark]<br>
+          <strong>III.</strong> Positional encoding and why it's necessary [2 marks]
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-direction:column">
+        <div class="marks-badge">5 marks</div>
+        <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+      </div>
+    </div>
+    <div class="answer-section" style="display:none">
+      <div class="answer-label">Model Answer</div>
+      <div class="answer-text">
+        <strong>I. Self-Attention Mechanism [2 marks]:</strong><br>
+        Self-attention allows each token in a sequence to weigh ("attend to") every other token, producing context-aware representations.
+        <div class="formula-box">Attention(Q, K, V) = softmax(QKᵀ / √d_k) · V
+
+Q = Query matrix  (what am I looking for?)
+K = Key matrix    (what do I offer to match?)
+V = Value matrix  (what information do I carry?)
+d_k = dimension of keys (scaling factor to prevent vanishing gradients)</div>
+        For each position, dot products between its Query and all Keys produce attention scores. After softmax normalisation, these scores weight the Value vectors to form the output — a rich contextual embedding for each token.
+
+        <br><br>
+        <strong>II. Multi-Head Attention [1 mark]:</strong><br>
+        Instead of one attention function, run h independent attention heads (typically 8–16) in parallel, each with its own learned Q, K, V projections. Concatenate their outputs and project:
+        <div class="formula-box">MultiHead(Q,K,V) = Concat(head₁, …, headₕ) · Wᴼ</div>
+        Each head can learn different linguistic relationships (subject–verb, pronoun–referent, nearby words, etc.) simultaneously.
+
+        <br><br>
+        <strong>III. Positional Encoding [2 marks]:</strong><br>
+        <strong>Why it's needed:</strong> Unlike RNNs that process tokens one at a time and inherently encode order, Transformers process all tokens simultaneously in parallel. Without explicit position information, the model cannot distinguish "cat eats fish" from "fish eats cat" — the bags of token embeddings are identical.
+        <div class="formula-box">PE(pos, 2i)   = sin(pos / 10000^(2i/d_model))
+PE(pos, 2i+1) = cos(pos / 10000^(2i/d_model))
+
+<span class="comment">pos = position index, i = dimension index, d_model = embedding size</span></div>
+        These fixed sinusoidal signals are added to input embeddings before the first attention layer, injecting absolute and relative position information that the model can learn to exploit.
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1e -->
+  <div class="question-block">
+    <div class="question-header">
+      <div>
+        <div class="question-id">Question (e)</div>
+        <div class="question-text">Explain the key architectural differences between BERT and GPT models. Why is BERT bidirectional while GPT is unidirectional?</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-direction:column">
+        <div class="marks-badge">3 marks</div>
+        <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+      </div>
+    </div>
+    <div class="answer-section" style="display:none">
+      <div class="answer-label">Model Answer</div>
+      <div class="answer-text">
+        <div class="table-wrap"><table class="compare-table">
+          <tr>
+            <th>Aspect</th><th>BERT</th><th>GPT</th>
+          </tr>
+          <tr><td>Direction</td><td>Bidirectional (encoder)</td><td>Unidirectional left-to-right (decoder)</td></tr>
+          <tr><td>Pre-training task</td><td>Masked Language Modelling (MLM) + Next Sentence Prediction</td><td>Causal Language Modelling (next token prediction)</td></tr>
+          <tr><td>Attention mask</td><td>Full self-attention (all tokens see all others)</td><td>Causal mask (token only sees past tokens)</td></tr>
+          <tr><td>Best for</td><td>Classification, NER, Q&A (understanding)</td><td>Text generation, completion (generation)</td></tr>
+        </table></div>
+        <br>
+        <strong>Why BERT is bidirectional [1 mark]:</strong> BERT is trained using Masked Language Modelling — random tokens are replaced with [MASK] and the model must predict them using context from <em>both left and right</em>. For example, in "The [MASK] sat on the mat," the model uses "The", "sat", "on", "mat" simultaneously, requiring bidirectional attention.
+        <br><br>
+        <strong>Why GPT is unidirectional [1 mark]:</strong> GPT is designed for autoregressive text <em>generation</em>. At inference time it predicts the next token given only previous tokens (left-to-right). Training with a causal mask enforces this — each token can only attend to preceding tokens, preventing "cheating" by seeing the future. If GPT were bidirectional, it could not generate text token-by-token.
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1f -->
+  <div class="question-block">
+    <div class="question-header">
+      <div>
+        <div class="question-id">Question (f) — Scenario</div>
+        <div class="question-text">Your company needs to build a customer service chatbot that can handle queries in multiple languages, maintain context across a conversation, understand customer sentiment, and route complex queries to human agents. Which pre-trained model architecture would you recommend (BERT, GPT, T5, or other) and why?</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-direction:column">
+        <div class="marks-badge">2 marks</div>
+        <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+      </div>
+    </div>
+    <div class="answer-section" style="display:none">
+      <div class="answer-label">Model Answer</div>
+      <div class="answer-text">
+        <strong>Recommendation: T5 or a GPT-based model (e.g., GPT-4 API) fine-tuned on customer service data [1 mark]</strong>
+        <br><br>
+        <strong>Justification [1 mark]:</strong>
+        <ul>
+          <li><strong>Multi-language support:</strong> Use mT5 (multilingual T5) or mBERT backbone — pre-trained on 100+ languages.</li>
+          <li><strong>Context maintenance:</strong> GPT/T5 decoder handles multi-turn conversation history by feeding the full conversation as context.</li>
+          <li><strong>Sentiment understanding:</strong> Fine-tune a BERT classifier on top for real-time sentiment detection, then combine with the generation backbone.</li>
+          <li><strong>Routing logic:</strong> A confidence threshold layer: if model confidence &lt; threshold → escalate to human agent.</li>
+          <li><strong>Alternative:</strong> A retrieval-augmented generation (RAG) pipeline using a GPT backbone + vector store of FAQ answers provides grounded, accurate responses.</li>
+        </ul>
+        <div class="alert alert-blue">A simpler full-marks answer: <em>Recommend multilingual BERT (mBERT) for understanding + sentiment + routing, paired with a GPT decoder for generating responses. Justification: BERT's bidirectional context is superior for understanding nuanced customer queries; GPT handles fluent response generation; multilingual training covers all required languages.</em></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- end cat page -->
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 2: REVISION GUIDE
+═══════════════════════════════════════════════════════ -->
+<div id="page-revision" class="page">
+<div class="container">
+  <div class="page-header">
+    <div class="page-label">Structured Study Notes</div>
+    <h1 class="page-title">Revision <span>Guide</span></h1>
+    <p class="page-subtitle">All major topics, formulas, code patterns, and scenario walkthroughs</p>
+  </div>
+
+  <div class="topic-nav">
+    <a class="topic-pill" href="#t1">1. Neural Network Fundamentals</a>
+    <a class="topic-pill" href="#t2">2. Regularization & Optimization</a>
+    <a class="topic-pill" href="#t3">3. CNNs</a>
+    <a class="topic-pill" href="#t4">4. RNNs & Sequence Models</a>
+    <a class="topic-pill" href="#t5">5. Transformers & NLP</a>
+    <a class="topic-pill" href="#t6">6. Generative AI & Ethics</a>
+  </div>
+
+  <!-- TOPIC 1 -->
+  <div id="t1" class="anchor section">
+    <div class="section-title"><span class="num">01</span>Neural Network Fundamentals</div>
+
+    <div class="card card-accent-blue">
+      <h3 style="color:var(--accent);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">1.1 Perceptron — Core Formula</h3>
+      <div class="formula-box">Weighted sum:   z = Σ(wᵢ × xᵢ) + b  =  w₁x₁ + w₂x₂ + … + wₙxₙ + b
+
+Sigmoid:        σ(z) = 1 / (1 + e⁻ᶻ)          → output in (0, 1)
+ReLU:           ReLU(z) = max(0, z)            → output ≥ 0
+Softmax:        softmax(zᵢ) = e^zᵢ / Σe^zⱼ    → probability distribution</div>
+      <div class="alert alert-yellow">⚠ Common exam trap: ReLU outputs 0 when z is negative — always check the sign of z first.</div>
+
+      <h4 style="color:var(--text2);font-size:0.85rem;margin:16px 0 8px;font-weight:600;">Worked Example (Revision Guide Problem 1):</h4>
+      <div class="formula-box">Given: x₁=0.8, x₂=0.4, x₃=0.6, w₁=0.3, w₂=0.7, w₃=0.5, b=0.1
+
+z = (0.3×0.8) + (0.7×0.4) + (0.5×0.6) + 0.1
+  = 0.24 + 0.28 + 0.30 + 0.10
+  <span class="result">= 0.92</span>
+
+σ(0.92) = 1 / (1 + e⁻⁰·⁹²) = 1 / (1 + 0.3985) = 1/1.3985
+        <span class="result">≈ 0.715</span></div>
+    </div>
+
+    <div class="card card-accent-pink">
+      <h3 style="color:var(--accent2);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">1.2 Backpropagation — Key Points</h3>
+      <ul class="steps">
+        <li><span class="step-num">1</span><span><strong>Forward pass:</strong> Input → layers → loss. Store all z and a values at every layer.</span></li>
+        <li><span class="step-num">2</span><span><strong>Compute loss gradient</strong> at output: ∂L/∂ŷ</span></li>
+        <li><span class="step-num">3</span><span><strong>Backward pass:</strong> Apply chain rule layer-by-layer back to inputs</span></li>
+        <li><span class="step-num">4</span><span><strong>Update weights:</strong> w ← w − α · (∂L/∂w)</span></li>
+      </ul>
+      <div class="formula-box">Chain rule for weight w₁ in a 3-layer network:
+∂L/∂w₁ = (∂L/∂output) × (∂output/∂h₂) × (∂h₂/∂h₁) × (∂h₁/∂w₁)
+
+Gradient descent update:
+w_new = w_old − α × ∂L/∂w      <span class="comment">(α = learning rate, typically 0.001)</span></div>
+    </div>
+
+    <div class="card card-accent-green">
+      <h3 style="color:var(--accent3);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">1.3 Keras — Memorise This Pattern</h3>
+      <div class="code-block"><span class="kw">import</span> tensorflow <span class="kw">as</span> tf
+<span class="kw">from</span> tensorflow <span class="kw">import</span> keras
+<span class="kw">from</span> tensorflow.keras <span class="kw">import</span> layers
+
+<span class="cm"># BUILD</span>
+model = keras.<span class="cls">Sequential</span>([
+    layers.<span class="fn">Dense</span>(<span class="num">128</span>, activation=<span class="str">'relu'</span>, input_shape=(<span class="num">784</span>,)),
+    layers.<span class="fn">Dropout</span>(<span class="num">0.3</span>),
+    layers.<span class="fn">Dense</span>(<span class="num">64</span>, activation=<span class="str">'relu'</span>),
+    layers.<span class="fn">Dense</span>(<span class="num">10</span>, activation=<span class="str">'softmax'</span>)   <span class="cm"># multi-class</span>
+])
+
+<span class="cm"># COMPILE</span>
+model.<span class="fn">compile</span>(optimizer=<span class="str">'adam'</span>,
+              loss=<span class="str">'categorical_crossentropy'</span>,   <span class="cm"># sparse_ if integer labels</span>
+              metrics=[<span class="str">'accuracy'</span>])
+
+<span class="cm"># CALLBACKS</span>
+callbacks = [
+    keras.callbacks.<span class="fn">EarlyStopping</span>(monitor=<span class="str">'val_loss'</span>, patience=<span class="num">10</span>,
+                                   restore_best_weights=<span class="cls">True</span>),
+    keras.callbacks.<span class="fn">ReduceLROnPlateau</span>(factor=<span class="num">0.5</span>, patience=<span class="num">5</span>)
+]
+
+<span class="cm"># TRAIN</span>
+model.<span class="fn">fit</span>(X_train, y_train, epochs=<span class="num">50</span>, batch_size=<span class="num">32</span>,
+          validation_split=<span class="num">0.2</span>, callbacks=callbacks)</div>
+      <div class="alert alert-pink">🚫 Common mistakes: wrong output activation (sigmoid for binary, softmax for multi-class), mismatched loss, forgetting <code>input_shape</code> in first layer.</div>
+    </div>
+
+    <div class="card card-accent-yellow">
+      <h3 style="color:var(--accent4);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">1.4 Overfitting vs Underfitting — Diagnosis</h3>
+      <div class="table-wrap"><table class="compare-table">
+        <tr><th>Symptom</th><th>Overfitting</th><th>Underfitting</th></tr>
+        <tr><td>Training accuracy</td><td class="yes">Very high (>95%)</td><td class="no">Low</td></tr>
+        <tr><td>Validation accuracy</td><td class="no">Much lower than training</td><td class="no">Also low (similar to training)</td></tr>
+        <tr><td>Validation loss</td><td class="no">Rises while training loss falls</td><td class="partial">High, doesn't improve</td></tr>
+        <tr><td>Solutions</td><td>Dropout, L1/L2, EarlyStopping, more data, augmentation</td><td>More layers/neurons, longer training, feature engineering</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- TOPIC 2 -->
+  <div id="t2" class="anchor section">
+    <div class="section-title"><span class="num">02</span>Regularization & Optimization</div>
+
+    <div class="card card-accent-blue">
+      <h3 style="color:var(--accent);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">L1 vs L2 Regularization</h3>
+      <div class="formula-box">L2 (Weight Decay):   Loss_total = Loss + λ × Σw²        <span class="comment">← encourages small weights</span>
+L1 (Lasso):          Loss_total = Loss + λ × Σ|w|       <span class="comment">← encourages sparse weights (→ 0)</span>
+Elastic Net:         Loss_total = Loss + λ₁Σ|w| + λ₂Σw² <span class="comment">← combines both</span></div>
+      <p style="font-size:0.88rem;color:var(--text2);">Use <strong>L2</strong> when you want all features to contribute a little. Use <strong>L1</strong> when you suspect many features are irrelevant (it drives them to exactly 0).</p>
+      <div class="code-block"><span class="kw">from</span> tensorflow.keras <span class="kw">import</span> regularizers
+layers.<span class="fn">Dense</span>(<span class="num">128</span>, activation=<span class="str">'relu'</span>,
+              kernel_regularizer=regularizers.<span class="fn">l2</span>(<span class="num">0.01</span>))</div>
+    </div>
+
+    <div class="card card-accent-green">
+      <h3 style="color:var(--accent3);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">Batch Normalization — Key Points</h3>
+      <p style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">Normalises layer inputs to have zero mean and unit variance. Benefits: faster convergence, higher learning rates possible, acts as mild regularization.</p>
+      <div class="code-block">layers.<span class="fn">Conv2D</span>(<span class="num">64</span>, (<span class="num">3</span>,<span class="num">3</span>), padding=<span class="str">'same'</span>),
+layers.<span class="fn">BatchNormalization</span>(),   <span class="cm"># always BEFORE activation in modern CNNs</span>
+layers.<span class="fn">Activation</span>(<span class="str">'relu'</span>),</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- TOPIC 3 -->
+  <div id="t3" class="anchor section">
+    <div class="section-title"><span class="num">03</span>Convolutional Neural Networks (CNNs)</div>
+
+    <div class="card card-accent-blue">
+      <h3 style="color:var(--accent);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">3.1 Output Dimension Formula — MASTER THIS</h3>
+      <div class="formula-box">Output H/W = ⌊ (Input_size + 2×Padding − Filter_size) / Stride ⌋ + 1
+
+Parameter count = (Filter_H × Filter_W × Input_Channels + 1) × Num_Filters
+                   <span class="comment">↑ The +1 is for the bias term (one per filter)</span></div>
+
+      <h4 style="color:var(--text2);font-size:0.85rem;margin:14px 0 8px;font-weight:600;">Worked Examples:</h4>
+      <div class="formula-box"><span class="comment">Example 1: Input 64×64×3, Filter 3×3, Stride 1, Padding 'same', 32 filters</span>
+Output = (64 + 2×1 − 3)/1 + 1 = <span class="result">64×64×32</span>    <span class="comment">('same' padding preserves size)</span>
+Params = (3×3×3 + 1) × 32 = 28 × 32 = <span class="result">896</span>
+
+<span class="comment">Example 2: Input 128×128×1, Filter 7×7, Stride 2, Padding 'valid', 16 filters</span>
+Output = (128 + 0 − 7)/2 + 1 = 61.5 → ⌊61.5⌋ + 1 ... wait:
+       = ⌊(128 − 7)/2⌋ + 1 = ⌊60.5⌋ + 1 = 60 + 1 = <span class="result">61×61×16</span>
+Params = (7×7×1 + 1) × 16 = 50 × 16 = <span class="result">800</span>
+
+<span class="comment">Example 3: Input 224×224×3, Filter 5×5, Stride 1, Padding 2, 96 filters</span>
+Output = (224 + 2×2 − 5)/1 + 1 = 224 → <span class="result">224×224×96</span>
+Params = (5×5×3 + 1) × 96 = 76 × 96 = <span class="result">7,296</span></div>
+    </div>
+
+    <div class="card card-accent-pink">
+      <h3 style="color:var(--accent2);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">3.2 ResNet Skip Connections</h3>
+      <p style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;"><strong>Problem solved:</strong> Very deep networks (>20 layers) suffer vanishing gradients — the signal shrinks to zero as it propagates back. <br><strong>Solution:</strong> Instead of learning H(x) directly, learn the residual F(x) = H(x) − x. Output = F(x) + x (skip the x around the layers).</p>
+      <div class="code-block"><span class="cm"># Residual block — the essential pattern</span>
+<span class="kw">def</span> <span class="fn">residual_block</span>(x, filters):
+    shortcut = x                              <span class="cm"># save input</span>
+    x = layers.<span class="fn">Conv2D</span>(filters, (<span class="num">3</span>,<span class="num">3</span>), padding=<span class="str">'same'</span>)(x)
+    x = layers.<span class="fn">BatchNormalization</span>()(x)
+    x = layers.<span class="fn">Activation</span>(<span class="str">'relu'</span>)(x)
+    x = layers.<span class="fn">Conv2D</span>(filters, (<span class="num">3</span>,<span class="num">3</span>), padding=<span class="str">'same'</span>)(x)
+    x = layers.<span class="fn">BatchNormalization</span>()(x)
+    x = layers.<span class="fn">Add</span>()([x, shortcut])         <span class="cm"># add original input back</span>
+    x = layers.<span class="fn">Activation</span>(<span class="str">'relu'</span>)(x)
+    <span class="kw">return</span> x</div>
+      <div class="alert alert-blue">Key exam point: Skip connections allow gradients to flow directly through the identity path, bypassing potentially vanishing paths. This enables 50, 101, even 152-layer networks.</div>
+    </div>
+
+    <div class="card card-accent-green">
+      <h3 style="color:var(--accent3);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">3.3 Transfer Learning — Two Strategies</h3>
+      <div class="code-block"><span class="cm"># Strategy 1: FEATURE EXTRACTION (small dataset, similar task)</span>
+base = keras.applications.<span class="fn">VGG16</span>(weights=<span class="str">'imagenet'</span>, include_top=<span class="cls">False</span>)
+base.trainable = <span class="cls">False</span>             <span class="cm"># freeze ALL base layers</span>
+model = keras.<span class="cls">Sequential</span>([base,
+    layers.<span class="fn">GlobalAveragePooling2D</span>(),
+    layers.<span class="fn">Dense</span>(<span class="num">256</span>, activation=<span class="str">'relu'</span>),
+    layers.<span class="fn">Dense</span>(num_classes, activation=<span class="str">'softmax'</span>)])
+
+<span class="cm"># Strategy 2: FINE-TUNING (more data, different task)</span>
+base.trainable = <span class="cls">True</span>
+<span class="kw">for</span> layer <span class="kw">in</span> base.layers[:<span class="num">15</span>]:   <span class="cm"># keep early layers frozen</span>
+    layer.trainable = <span class="cls">False</span>
+model.<span class="fn">compile</span>(optimizer=keras.optimizers.<span class="fn">Adam</span>(<span class="num">1e-5</span>), ...)  <span class="cm"># LOW lr</span></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- TOPIC 4 -->
+  <div id="t4" class="anchor section">
+    <div class="section-title"><span class="num">04</span>RNNs & Sequence Modeling</div>
+
+    <div class="card card-accent-blue">
+      <h3 style="color:var(--accent);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">4.1 Why RNNs? Architecture Comparison</h3>
+      <div class="table-wrap"><table class="compare-table">
+        <tr><th>Feature</th><th>Feedforward</th><th>RNN</th><th>LSTM</th><th>GRU</th></tr>
+        <tr><td>Handles sequences</td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+        <tr><td>Long-term memory</td><td class="no">No</td><td class="no">Poor</td><td class="yes">Yes (cell state)</td><td class="partial">Yes (simpler)</td></tr>
+        <tr><td>Vanishing gradient</td><td>N/A</td><td class="no">Severe</td><td class="yes">Solved</td><td class="yes">Solved</td></tr>
+        <tr><td>Parameters</td><td>Low</td><td>Medium</td><td class="no">High</td><td class="partial">Lower than LSTM</td></tr>
+        <tr><td>Training speed</td><td>Fast</td><td>Medium</td><td>Slow</td><td class="yes">Faster than LSTM</td></tr>
+      </table></div>
+      <div class="formula-box"><span class="comment">RNN hidden state update:</span>
+h_t = tanh(W_h · h_(t-1) + W_x · x_t + b)</div>
+    </div>
+
+    <div class="card card-accent-yellow">
+      <h3 style="color:var(--accent4);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">4.2 LSTM — What the Gates Do</h3>
+      <p style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;"><strong>Forget gate:</strong> decides what to erase from cell state. <strong>Input gate:</strong> decides what new info to store. <strong>Output gate:</strong> decides what to output.</p>
+      <div class="code-block"><span class="cm"># Keras LSTM for text classification</span>
+model = keras.<span class="cls">Sequential</span>([
+    layers.<span class="fn">Embedding</span>(vocab_size, <span class="num">128</span>),
+    layers.<span class="fn">Bidirectional</span>(layers.<span class="fn">LSTM</span>(<span class="num">64</span>, return_sequences=<span class="cls">False</span>)),
+    layers.<span class="fn">Dense</span>(<span class="num">64</span>, activation=<span class="str">'relu'</span>),
+    layers.<span class="fn">Dense</span>(<span class="num">1</span>, activation=<span class="str">'sigmoid'</span>)   <span class="cm"># binary sentiment</span>
+])</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- TOPIC 5 -->
+  <div id="t5" class="anchor section">
+    <div class="section-title"><span class="num">05</span>Transformers & NLP</div>
+
+    <div class="card card-accent-blue">
+      <h3 style="color:var(--accent);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">5.1 Self-Attention Formula</h3>
+      <div class="formula-box">Attention(Q, K, V) = softmax( QKᵀ / √d_k ) · V
+
+Q = Queries  |  K = Keys  |  V = Values  |  d_k = key dimension
+
+<span class="comment">Why divide by √d_k? Prevents the dot products from becoming too large,
+which would push softmax into regions with tiny gradients.</span></div>
+    </div>
+
+    <div class="card card-accent-pink">
+      <h3 style="color:var(--accent2);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">5.2 BERT vs GPT — Quick Reference</h3>
+      <div class="table-wrap"><table class="compare-table">
+        <tr><th></th><th>BERT</th><th>GPT</th></tr>
+        <tr><td>Type</td><td>Encoder only</td><td>Decoder only</td></tr>
+        <tr><td>Training objective</td><td>Masked token prediction (MLM)</td><td>Next token prediction (CLM)</td></tr>
+        <tr><td>Attention</td><td>Full bidirectional</td><td>Causal (left-to-right)</td></tr>
+        <tr><td>Best tasks</td><td>Classification, NER, Q&A</td><td>Text generation, completion</td></tr>
+        <tr><td>Multilingual?</td><td class="yes">mBERT / XLM-RoBERTa</td><td class="partial">GPT-2/3 primarily English</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- TOPIC 6 -->
+  <div id="t6" class="anchor section">
+    <div class="section-title"><span class="num">06</span>Generative AI, Deployment & Ethics</div>
+
+    <div class="card card-accent-blue">
+      <h3 style="color:var(--accent);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">6.1 GANs — Two Components</h3>
+      <p style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;"><strong>Generator:</strong> noise → fake samples. Tries to fool the discriminator. <strong>Discriminator:</strong> real or fake? Provides gradient signal to the generator. They play a minimax game until equilibrium.</p>
+      <div class="table-wrap"><table class="compare-table">
+        <tr><th></th><th>GANs</th><th>Diffusion Models</th></tr>
+        <tr><td>Training stability</td><td class="no">Hard (mode collapse)</td><td class="yes">Stable</td></tr>
+        <tr><td>Sample quality</td><td class="partial">Good but inconsistent</td><td class="yes">State-of-the-art</td></tr>
+        <tr><td>Training speed</td><td class="yes">Faster</td><td class="no">Very slow (1000 steps)</td></tr>
+        <tr><td>Inference speed</td><td class="yes">Fast (one forward pass)</td><td class="no">Slow (iterative denoising)</td></tr>
+        <tr><td>Mode collapse?</td><td class="no">Common problem</td><td class="yes">Not an issue</td></tr>
+      </table></div>
+    </div>
+
+    <div class="card card-accent-green">
+      <h3 style="color:var(--accent3);font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:14px;">6.2 Ethics Checklist (must know 5)</h3>
+      <ul style="font-size:0.88rem;color:var(--text2);padding-left:20px;">
+        <li><strong>Bias & Fairness:</strong> Test for disparate impact across demographic groups</li>
+        <li><strong>Privacy:</strong> Differential privacy, data minimisation, GDPR compliance</li>
+        <li><strong>Transparency:</strong> Explainability tools (SHAP, LIME) so decisions can be audited</li>
+        <li><strong>Accountability:</strong> Human-in-the-loop for high-stakes decisions</li>
+        <li><strong>Environmental Impact:</strong> Large models have significant carbon footprint</li>
+        <li><strong>Potential Misuse:</strong> Deepfakes, surveillance, autonomous weapons</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</div><!-- end revision page -->
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 3: PRACTICE Q&A
+═══════════════════════════════════════════════════════ -->
+<div id="page-practice" class="page">
+<div class="container">
+  <div class="page-header">
+    <div class="page-label">Exam-Style Questions</div>
+    <h1 class="page-title">Practice <span>Questions</span></h1>
+    <p class="page-subtitle">CAT-inspired questions + scenario questions from the revision guide. Attempt each before revealing the answer.</p>
+  </div>
+
+  <!-- SECTION A: CALCULATIONS -->
+  <div class="section">
+    <div class="section-title"><span class="num">A</span>Calculations</div>
+
+    <div class="question-block">
+      <div class="question-header">
+        <div>
+          <div class="question-id">Practice Q1</div>
+          <div class="question-text">Given a perceptron with inputs x₁ = 0.7, x₂ = 0.2, x₃ = 0.9, weights w₁ = 0.5, w₂ = −0.3, w₃ = 0.8, and bias b = −0.1:<br>
+          (a) Calculate the weighted sum z. [1 mark]<br>
+          (b) Apply ReLU(z). [1 mark]<br>
+          (c) Would sigmoid or ReLU be more appropriate for a hidden layer? Justify briefly. [2 marks]</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="marks-badge">4 marks</div>
+          <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+        </div>
+      </div>
+      <div class="answer-section" style="display:none">
+        <div class="answer-label">Model Answer</div>
+        <div class="answer-text">
+          <strong>(a) Weighted sum:</strong>
+          <div class="formula-box">z = (0.5×0.7) + (−0.3×0.2) + (0.8×0.9) + (−0.1)
+  = 0.35 − 0.06 + 0.72 − 0.10
+  <span class="result">= 0.91</span></div>
+          <strong>(b) ReLU:</strong>
+          <div class="formula-box">ReLU(0.91) = max(0, 0.91) = <span class="result">0.91</span>   <span class="comment">(z > 0, so output = z)</span></div>
+          <strong>(c) ReLU is more appropriate for hidden layers [2 marks]:</strong><br>
+          ReLU avoids the vanishing gradient problem: its gradient is always 1 for positive inputs (vs sigmoid gradient ≤ 0.25 everywhere). Sigmoid saturates at extreme values, causing near-zero gradients and slowing learning in deep networks. ReLU is also computationally cheaper. Sigmoid should be reserved for the output layer of binary classifiers.
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-header">
+        <div>
+          <div class="question-id">Practice Q2 — CNN Dimensions</div>
+          <div class="question-text">A CNN layer receives an input of 56×56×64. A convolutional layer applies 128 filters of size 3×3 with stride 2 and 'same' padding.<br>
+          (a) Calculate the output spatial dimensions. [2 marks]<br>
+          (b) Calculate the number of trainable parameters in this layer. [2 marks]<br>
+          (c) What is the output volume (shape)? [1 mark]</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="marks-badge">5 marks</div>
+          <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+        </div>
+      </div>
+      <div class="answer-section" style="display:none">
+        <div class="answer-label">Model Answer</div>
+        <div class="answer-text">
+          <strong>(a) Output spatial dimensions [2 marks]:</strong>
+          <div class="formula-box">Formula: Output = ⌊(Input + 2×Padding − Filter) / Stride⌋ + 1
+
+'Same' padding with stride 2: padding = ⌈Filter/2⌉ − 1 = 1
+(or accept: same padding → output = ⌈Input/Stride⌉)
+
+Output = ⌈56 / 2⌉ = <span class="result">28</span>
+
+(Using formula: (56 + 2×1 − 3)/2 + 1 = 55/2 + 1 = 27.5 → ⌊27.5⌋ + 1 = 28)
+<span class="result">Output H×W = 28×28</span>     <span class="comment">[1 mark formula, 1 mark correct answer]</span></div>
+          <strong>(b) Parameters [2 marks]:</strong>
+          <div class="formula-box">Parameters = (Filter_H × Filter_W × Input_Channels + 1) × Num_Filters
+           = (3 × 3 × 64 + 1) × 128
+           = (576 + 1) × 128
+           = 577 × 128
+           <span class="result">= 73,856 parameters</span>     <span class="comment">[1 mark formula, 1 mark correct answer]</span></div>
+          <strong>(c) Output volume [1 mark]:</strong>
+          <div class="formula-box"><span class="result">28 × 28 × 128</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-header">
+        <div>
+          <div class="question-id">Practice Q3 — Max Pooling</div>
+          <div class="question-text">After a Conv2D layer, the feature map is 28×28×64. A MaxPooling2D(2,2) layer with stride 2 is applied. What is the output shape and how many parameters does the pooling layer add? [2 marks]</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="marks-badge">2 marks</div>
+          <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+        </div>
+      </div>
+      <div class="answer-section" style="display:none">
+        <div class="answer-label">Model Answer</div>
+        <div class="answer-text">
+          <div class="formula-box">Output = (28 − 2)/2 + 1 = 14
+
+Output shape: <span class="result">14 × 14 × 64</span>
+Parameters: <span class="result">0</span>   <span class="comment">← Pooling has NO learnable parameters. It just picks the max value.</span></div>
+          Pooling layers reduce spatial dimensions without adding parameters — this is a common exam question.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION B: CONCEPTUAL -->
+  <div class="section">
+    <div class="section-title"><span class="num">B</span>Conceptual Questions</div>
+
+    <div class="question-block">
+      <div class="question-header">
+        <div>
+          <div class="question-id">Practice Q4</div>
+          <div class="question-text">Explain the vanishing gradient problem in deep networks and describe two architectural solutions that address it. [4 marks]</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="marks-badge">4 marks</div>
+          <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+        </div>
+      </div>
+      <div class="answer-section" style="display:none">
+        <div class="answer-label">Model Answer</div>
+        <div class="answer-text">
+          <strong>Vanishing gradient problem [2 marks]:</strong><br>
+          During backpropagation, gradients are computed by multiplying derivatives through each layer (chain rule). Sigmoid and tanh activations have maximum derivative ≤ 0.25. When multiplied across many layers, these small fractions compound: 0.25¹⁰ ≈ 0.000001. Gradients in early layers become so small that weights barely update — the network fails to learn meaningful representations in early layers. Deeper networks thus perform worse than shallower ones.
+          <br><br>
+          <strong>Solution 1 — ReLU activation [1 mark]:</strong><br>
+          ReLU has derivative = 1 for all positive inputs (not a fraction). The gradient doesn't shrink as it passes through ReLU neurons, allowing gradients to flow intact across many layers.
+          <br><br>
+          <strong>Solution 2 — Residual connections / Skip connections (ResNet) [1 mark]:</strong><br>
+          Skip connections provide an identity shortcut: output = F(x) + x. Even if F(x) has near-zero gradients, the gradient can flow directly through the addition operation (gradient = 1 along the skip path). This ensures early layers always receive a meaningful gradient signal.
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-header">
+        <div>
+          <div class="question-id">Practice Q5</div>
+          <div class="question-text">Describe the difference between semantic segmentation and instance segmentation. Give an example use case for each, and name one model architecture suited to each task. [4 marks]</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="marks-badge">4 marks</div>
+          <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+        </div>
+      </div>
+      <div class="answer-section" style="display:none">
+        <div class="answer-label">Model Answer</div>
+        <div class="answer-text">
+          <strong>Semantic segmentation [2 marks]:</strong><br>
+          Labels every pixel with a class but does <em>not</em> distinguish between individual objects of the same class. All cars are "car pixels," all pedestrians are "pedestrian pixels."<br>
+          <strong>Example:</strong> Medical image analysis — segment "tumour tissue" from "healthy tissue" without identifying individual cells.<br>
+          <strong>Model:</strong> U-Net (encoder-decoder with skip connections for precise localisation).
+          <br><br>
+          <strong>Instance segmentation [2 marks]:</strong><br>
+          Distinguishes individual object instances at pixel level. Each separate car, each separate person gets its own unique mask.<br>
+          <strong>Example:</strong> Counting individual cells in a microscopy image, or tracking specific people in a surveillance video.<br>
+          <strong>Model:</strong> Mask R-CNN (extends Faster R-CNN with a mask prediction branch).
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-header">
+        <div>
+          <div class="question-id">Practice Q6</div>
+          <div class="question-text">What is IoU (Intersection over Union)? Why is it used for object detection evaluation rather than simple accuracy? How is mAP (mean Average Precision) computed? [4 marks]</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="marks-badge">4 marks</div>
+          <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+        </div>
+      </div>
+      <div class="answer-section" style="display:none">
+        <div class="answer-label">Model Answer</div>
+        <div class="answer-text">
+          <strong>IoU definition [1 mark]:</strong>
+          <div class="formula-box">IoU = Area of Overlap / Area of Union
+
+IoU = 0.0 → no overlap (completely wrong prediction)
+IoU = 1.0 → perfect overlap (exact match)
+IoU > 0.5 → conventionally considered a correct detection</div>
+          <strong>Why not simple accuracy [1 mark]:</strong><br>
+          Object detection requires both correct classification AND correct localisation. A model that labels an image "car" correctly but places the bounding box 200 pixels away is wrong. Simple accuracy only checks the class label; IoU penalises poor localisation.
+          <br><br>
+          <strong>mAP computation [2 marks]:</strong><br>
+          1. For each class, rank all detections by confidence score.<br>
+          2. Compute precision and recall at each threshold → precision-recall curve.<br>
+          3. Average Precision (AP) = area under the precision-recall curve for that class.<br>
+          4. mAP = mean of AP across all classes.<br>
+          <strong>mAP@0.5</strong> uses IoU threshold 0.5. <strong>mAP@0.5:0.95</strong> averages across thresholds 0.5→0.95 (COCO metric — harder).
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-header">
+        <div>
+          <div class="question-id">Practice Q7</div>
+          <div class="question-text">Explain dropout as a regularization technique. What is the dropout rate? What change is made to the network at inference time and why? [3 marks]</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="marks-badge">3 marks</div>
+          <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+        </div>
+      </div>
+      <div class="answer-section" style="display:none">
+        <div class="answer-label">Model Answer</div>
+        <div class="answer-text">
+          <strong>What dropout does [1 mark]:</strong> During training, each neuron is randomly set to zero with probability p (the dropout rate, typically 0.2–0.5). This prevents neurons from co-adapting — each neuron must learn to be useful independently rather than relying on specific partners. It effectively trains an ensemble of different network topologies.
+          <br><br>
+          <strong>Dropout rate [1 mark]:</strong> The probability p that any neuron is dropped. p = 0.5 means each neuron has a 50% chance of being zeroed each forward pass. Typical values: 0.2–0.3 for convolutional layers, 0.4–0.5 for dense layers.
+          <br><br>
+          <strong>Inference time change [1 mark]:</strong> At inference, ALL neurons are active (no dropout). However, to maintain the same expected output magnitude, neuron outputs are scaled by (1 − p). Keras handles this automatically when you call <code>model.predict()</code>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION C: SCENARIOS -->
+  <div class="section">
+    <div class="section-title"><span class="num">C</span>Scenario Questions</div>
+
+    <div class="question-block">
+      <div class="question-header">
+        <div>
+          <div class="question-id">Practice Q8 — E-commerce (Revision Guide Scenario 1)</div>
+          <div class="question-text">
+            <div class="scenario-box">
+              <div class="scenario-label">Scenario</div>
+              <div class="scenario-text">You are building a neural network to predict whether customers will purchase a product based on browsing history (20 features). After training for 100 epochs: Training accuracy = 99.2%, Validation accuracy = 73.5%, Training loss = 0.03 (continuously decreasing), Validation loss = 0.85 (started increasing after epoch 30).</div>
+            </div>
+            (a) Diagnose the problem. [2 marks]<br>
+            (b) Propose THREE specific solutions with brief justification. [3 marks]
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="marks-badge">5 marks</div>
+          <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+        </div>
+      </div>
+      <div class="answer-section" style="display:none">
+        <div class="answer-label">Model Answer</div>
+        <div class="answer-text">
+          <strong>(a) Diagnosis [2 marks]:</strong><br>
+          This is severe <strong>overfitting</strong>. Evidence: (1) Large gap between training (99.2%) and validation (73.5%) accuracy — 25.7 percentage points. (2) Validation loss began increasing at epoch 30 while training loss continued to decrease. The model has memorised the training data patterns (including noise) and fails to generalise to new examples.
+          <br><br>
+          <strong>(b) Three solutions [1 mark each]:</strong><br>
+          <strong>1. Early Stopping:</strong> Add <code>EarlyStopping(monitor='val_loss', patience=10, restore_best_weights=True)</code>. Training would have halted at epoch ~30 when validation loss was minimised, preventing further memorisation.
+          <br><br>
+          <strong>2. Dropout:</strong> Add <code>Dropout(0.4–0.5)</code> after each hidden layer. Forces neurons to learn robust, independent features rather than co-adapting to training-set noise.
+          <br><br>
+          <strong>3. L2 Regularization:</strong> Add <code>kernel_regularizer=regularizers.l2(0.01)</code> to dense layers. Penalises large weights, keeping the model smoother and preventing it from fitting fine-grained noise.
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-header">
+        <div>
+          <div class="question-id">Practice Q9 — Wildlife Conservation (Revision Guide Scenario 3)</div>
+          <div class="question-text">
+            <div class="scenario-box">
+              <div class="scenario-label">Scenario</div>
+              <div class="scenario-text">You must build a system to identify and count 30 endangered species from camera trap images (day/night, rain, fog). You have 5,000 labeled images. The system must process thousands of images daily.</div>
+            </div>
+            (a) Recommend and justify a model architecture. [2 marks]<br>
+            (b) Describe a data augmentation strategy suitable for this environment. [2 marks]<br>
+            (c) What evaluation metric would you prioritise? [1 mark]
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="marks-badge">5 marks</div>
+          <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+        </div>
+      </div>
+      <div class="answer-section" style="display:none">
+        <div class="answer-label">Model Answer</div>
+        <div class="answer-text">
+          <strong>(a) Architecture [2 marks]:</strong><br>
+          <strong>Transfer learning with EfficientNetB3 or ResNet50, fine-tuned on the custom dataset.</strong><br>
+          Justification: Only 5,000 images is insufficient to train a 30-class CNN from scratch without severe overfitting. A model pre-trained on ImageNet already captures edges, textures, and object parts. Freeze early convolutional layers (which learn generic features) and fine-tune only the top 2–3 blocks + a custom softmax(30) head. EfficientNet gives a better accuracy-to-parameter ratio for deployment at scale.
+          <br><br>
+          <strong>(b) Data augmentation [2 marks — 1 per relevant technique]:</strong>
+          <ul>
+            <li><strong>Brightness/contrast jitter:</strong> Simulates day/night lighting variations.</li>
+            <li><strong>Gaussian blur + noise:</strong> Mimics fog, rain, and low-resolution night images.</li>
+            <li><strong>Random horizontal flip + rotation:</strong> Animals appear at arbitrary angles.</li>
+            <li><strong>Random crop and zoom:</strong> Simulates animals at different distances from camera.</li>
+            <li><strong>Grayscale conversion (25% probability):</strong> Night IR cameras produce grayscale images.</li>
+          </ul>
+          <strong>(c) Evaluation metric [1 mark]:</strong><br>
+          <strong>Top-1 accuracy per class + macro-F1 score.</strong> Since some species may be rarer than others (class imbalance), simple overall accuracy could be misleadingly high. Macro-F1 treats all classes equally and penalises poor performance on rare species.
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-header">
+        <div>
+          <div class="question-id">Practice Q10 — Banking Fraud (Revision Guide Scenario 7)</div>
+          <div class="question-text">
+            <div class="scenario-box">
+              <div class="scenario-label">Scenario</div>
+              <div class="scenario-text">Deploy a deep learning model to detect fraudulent credit card transactions in real-time. Model has 91% accuracy on test set. Processes 10,000 transactions/second. False negatives (missing fraud) cost $500 average; false positives (blocking legitimate) anger customers.</div>
+            </div>
+            (a) Why is 91% accuracy potentially misleading? [1 mark]<br>
+            (b) What metrics should be used instead, and why? [2 marks]<br>
+            (c) Describe two safety measures for deployment. [2 marks]
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="marks-badge">5 marks</div>
+          <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+        </div>
+      </div>
+      <div class="answer-section" style="display:none">
+        <div class="answer-label">Model Answer</div>
+        <div class="answer-text">
+          <strong>(a) Why accuracy is misleading [1 mark]:</strong><br>
+          Fraud datasets are heavily imbalanced — fraud may represent less than 1% of transactions. A model that predicts "legitimate" for every single transaction achieves >99% accuracy while catching zero fraud. Accuracy rewards the majority class and hides catastrophic failure on the minority class.
+          <br><br>
+          <strong>(b) Better metrics [2 marks]:</strong><br>
+          <strong>Precision</strong> = TP / (TP + FP): Of all transactions flagged as fraud, how many actually are? Optimising precision reduces customer annoyance from blocked legitimate transactions.
+          <br><strong>Recall</strong> = TP / (TP + FN): Of all actual frauds, how many did we catch? Given the $500 cost of a missed fraud, high recall is critical.
+          <br><strong>F1-score</strong> or <strong>PR-AUC</strong> (area under precision-recall curve): Balances both, especially meaningful for imbalanced data.
+          <br><br>
+          <strong>(c) Safety measures [1 mark each]:</strong><br>
+          <strong>1. Confidence thresholds with tiered responses:</strong> High confidence fraud → block immediately; medium confidence → add friction (OTP challenge); low confidence → log and monitor. This avoids binary all-or-nothing decisions.
+          <br><br>
+          <strong>2. Human review queue:</strong> Route borderline cases (medium confidence) to fraud analysts. Maintains human oversight, catches edge cases, and generates ground-truth labels for model retraining.
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-header">
+        <div>
+          <div class="question-id">Practice Q11 — Original: Medical AI Deployment</div>
+          <div class="question-text">
+            <div class="scenario-box">
+              <div class="scenario-label">Scenario</div>
+              <div class="scenario-text">A hospital wants to deploy a CNN to classify chest X-rays as "pneumonia", "COVID-19", or "normal". The dataset has 2,000 images (60% normal, 25% pneumonia, 15% COVID-19). Radiologists will use predictions to prioritise review queues — they do NOT replace diagnosis.</div>
+            </div>
+            (a) What CNN architecture would you recommend and why? [2 marks]<br>
+            (b) How would you handle the class imbalance? [2 marks]<br>
+            (c) List two ethical considerations specific to this deployment. [2 marks]
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="marks-badge">6 marks</div>
+          <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+        </div>
+      </div>
+      <div class="answer-section" style="display:none">
+        <div class="answer-label">Model Answer</div>
+        <div class="answer-text">
+          <strong>(a) Architecture [2 marks]:</strong><br>
+          <strong>Transfer learning with DenseNet121 or ResNet50</strong>, fine-tuned on the chest X-ray dataset.<br>
+          Justification: 2,000 images is small for medical imaging; training from scratch would overfit severely. DenseNet121 is specifically proven on chest X-ray benchmarks (CheXNet). Using ImageNet pre-trained weights provides a strong feature base. Fine-tune all layers with a very low learning rate (1e-5) to avoid destroying learned features. Output: Dense(3, activation='softmax').
+          <br><br>
+          <strong>(b) Class imbalance [2 marks — 1 per solution]:</strong>
+          <ul>
+            <li><strong>Class weights:</strong> Pass <code>class_weight={0:1.0, 1:2.4, 2:4.0}</code> to <code>model.fit()</code>. Upweights the minority COVID-19 class, penalising the model more for missing rare cases.</li>
+            <li><strong>Oversampling / Augmentation:</strong> Apply aggressive augmentation to pneumonia and COVID-19 images (rotations, contrast changes) to synthetically balance the dataset. Or use SMOTE-like oversampling on extracted feature vectors.</li>
+          </ul>
+          <strong>(c) Ethical considerations [1 mark each]:</strong>
+          <ul>
+            <li><strong>Explainability:</strong> Radiologists need to understand why the model flagged an image. Use GradCAM to generate heatmaps showing which regions drove the prediction — builds trust and supports accountability.</li>
+            <li><strong>Demographic bias:</strong> Validate model performance separately across patient subgroups (age, sex, equipment type). Medical AI can perform worse on underrepresented groups, leading to unequal care quality.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-header">
+        <div>
+          <div class="question-id">Practice Q12 — Original: YOLO vs Faster R-CNN</div>
+          <div class="question-text">A retail company wants to count items on supermarket shelves from ceiling-mounted cameras. Images are 1920×1080, 30fps. They need both accuracy and real-time performance. Compare YOLO and Faster R-CNN for this task and make a justified recommendation. [4 marks]</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="marks-badge">4 marks</div>
+          <button class="toggle-btn" onclick="toggleAnswer(this)">Show Answer</button>
+        </div>
+      </div>
+      <div class="answer-section" style="display:none">
+        <div class="answer-label">Model Answer</div>
+        <div class="answer-text">
+          <div class="table-wrap"><table class="compare-table">
+            <tr><th>Criterion</th><th>YOLOv8</th><th>Faster R-CNN</th></tr>
+            <tr><td>Speed</td><td class="yes">45–200+ FPS (real-time)</td><td class="no">~10 FPS</td></tr>
+            <tr><td>Small objects</td><td class="partial">Good (v5+)</td><td class="yes">Excellent</td></tr>
+            <tr><td>Accuracy (mAP)</td><td class="partial">Good</td><td class="yes">Higher</td></tr>
+            <tr><td>Single forward pass</td><td class="yes">Yes</td><td class="no">No (RPN + detection)</td></tr>
+            <tr><td>Real-time at 30fps</td><td class="yes">Yes</td><td class="no">No</td></tr>
+          </table></div>
+          <br>
+          <strong>Recommendation: YOLOv8 [2 marks justification]:</strong><br>
+          The 30fps requirement is non-negotiable — Faster R-CNN at ~10fps cannot process video in real-time. YOLOv8 treats detection as a single regression problem (no region proposals), processing the entire image in one forward pass. For shelf items, which are typically not extremely small and appear in controlled lighting conditions, YOLOv8's accuracy is sufficient. Deploy YOLOv8-medium or YOLOv8-large on a GPU-enabled edge device. Fine-tune on a labeled dataset of shelf items for domain-specific accuracy.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- end practice page -->
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 4: 10-MINUTE QUICK REVIEW
+═══════════════════════════════════════════════════════ -->
+<div id="page-quickreview" class="page">
+<div class="container">
+  <div class="page-header">
+    <div class="page-label">Pre-Exam Flash Reference</div>
+    <h1 class="page-title">10-Min <span>Review</span></h1>
+    <p class="page-subtitle">Everything to scan right before you walk in. Formulas, definitions, code patterns, key distinctions.</p>
+  </div>
+
+  <div class="alert alert-green">⏱ Skim each coloured card. If something looks unfamiliar, that's your revision target.</div>
+
+  <!-- FORMULAS -->
+  <div class="section">
+    <div class="section-title"><span class="num">F</span>All Formulas — One Place</div>
+    <div class="formula-box"><span class="comment">─── PERCEPTRON ────────────────────────────────────────────────</span>
+Weighted sum:    z = Σ(wᵢxᵢ) + b
+Sigmoid:         σ(z) = 1 / (1 + e⁻ᶻ)
+ReLU:            f(z) = max(0, z)
+Softmax:         f(zᵢ) = e^zᵢ / Σe^zⱼ      (all outputs sum to 1)
+
+<span class="comment">─── GRADIENT DESCENT ──────────────────────────────────────────</span>
+Weight update:   w ← w − α · (∂L/∂w)        (α = learning rate)
+MSE loss:        L = (1/n) · Σ(yᵢ − ŷᵢ)²
+Cross-entropy:   L = −Σ yᵢ · log(ŷᵢ)        (for classification)
+
+<span class="comment">─── CNNs ───────────────────────────────────────────────────────</span>
+Output size:     ⌊(Input + 2×Pad − Filter) / Stride⌋ + 1
+Parameters:      (Filter_H × Filter_W × C_in + 1) × N_filters
+
+<span class="comment">─── REGULARIZATION ─────────────────────────────────────────────</span>
+L2:              Loss_total = Loss + λ · Σw²
+L1:              Loss_total = Loss + λ · Σ|w|
+
+<span class="comment">─── TRANSFORMERS ───────────────────────────────────────────────</span>
+Self-attention:  Attention(Q,K,V) = softmax(QKᵀ / √d_k) · V
+Positional enc:  PE(pos,2i) = sin(pos/10000^(2i/d))
+                 PE(pos,2i+1) = cos(pos/10000^(2i/d))
+
+<span class="comment">─── OBJECT DETECTION ───────────────────────────────────────────</span>
+IoU:             Overlap Area / Union Area
+Precision:       TP / (TP + FP)
+Recall:          TP / (TP + FN)
+mAP:             mean of AP across all classes
+Dice loss:       1 − 2·|X∩Y| / (|X|+|Y|)</div>
+  </div>
+
+  <!-- KEY DEFINITIONS -->
+  <div class="section">
+    <div class="section-title"><span class="num">D</span>Key Definitions</div>
+    <div class="quick-grid">
+      <div class="quick-card">
+        <h4>Activation Function</h4>
+        <p>Applies a non-linear transformation to a neuron's weighted sum. Without it, stacked layers collapse to a single linear transformation. Common: ReLU (hidden layers), Softmax (multi-class output), Sigmoid (binary output).</p>
+      </div>
+      <div class="quick-card">
+        <h4>Backpropagation</h4>
+        <p>Algorithm that computes gradients of the loss with respect to all weights using the chain rule. Propagates error signal backward from output to input, enabling gradient descent to update each weight.</p>
+      </div>
+      <div class="quick-card">
+        <h4>Overfitting</h4>
+        <p>Model memorises training data including noise. Symptom: high training accuracy, low validation accuracy. Fix: Dropout, L1/L2, EarlyStopping, more data, data augmentation.</p>
+      </div>
+      <div class="quick-card">
+        <h4>Transfer Learning</h4>
+        <p>Reuse a model trained on one task (e.g., ImageNet) as a starting point for another task. Feature extraction: freeze all base layers. Fine-tuning: unfreeze some layers with a low learning rate.</p>
+      </div>
+      <div class="quick-card">
+        <h4>Residual Connection</h4>
+        <p>Skip connection that adds the input directly to the layer output: H(x) = F(x) + x. Allows gradients to bypass layers during backprop, enabling 50–150+ layer networks (ResNet).</p>
+      </div>
+      <div class="quick-card">
+        <h4>Self-Attention</h4>
+        <p>Mechanism where each token in a sequence attends to all other tokens simultaneously, creating context-aware representations. Core of the Transformer. Uses Query, Key, Value matrices.</p>
+      </div>
+      <div class="quick-card">
+        <h4>Dropout</h4>
+        <p>Randomly zeroes neurons with probability p during training. Forces robust feature learning (no co-adaptation). At inference: all neurons active, outputs scaled by (1−p). Typical p: 0.2–0.5.</p>
+      </div>
+      <div class="quick-card">
+        <h4>Batch Normalization</h4>
+        <p>Normalises layer inputs to zero mean, unit variance per mini-batch. Stabilises training, allows higher learning rates, mild regularization effect. Place before activation function.</p>
+      </div>
+      <div class="quick-card">
+        <h4>IoU (Intersection over Union)</h4>
+        <p>Overlap area ÷ union area. Measures bounding box accuracy in object detection. IoU > 0.5 = correct detection (PASCAL VOC). COCO uses 0.5:0.95 range.</p>
+      </div>
+      <div class="quick-card">
+        <h4>Global Average Pooling</h4>
+        <p>Reduces each feature map to a single number (its average). Replaces large fully-connected layers in modern CNNs, dramatically reducing parameters and overfitting risk.</p>
+      </div>
+      <div class="quick-card">
+        <h4>Positional Encoding</h4>
+        <p>Sinusoidal signals added to token embeddings in Transformers. Provides sequence order information since Transformers have no inherent notion of position (unlike RNNs).</p>
+      </div>
+      <div class="quick-card">
+        <h4>Mode Collapse (GANs)</h4>
+        <p>Generator produces a narrow variety of outputs (only "safe" examples that fool the discriminator). Individual samples look realistic but overall diversity is lost. A major GAN training challenge.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRITICAL CODE PATTERNS -->
+  <div class="section">
+    <div class="section-title"><span class="num">C</span>Critical Code Patterns</div>
+
+    <div class="card card-accent-blue" style="margin-bottom:16px;">
+      <h4 style="color:var(--accent);font-size:0.8rem;text-transform:uppercase;font-family:'Syne',sans-serif;letter-spacing:0.06em;margin-bottom:10px;">Activation functions — output layer rules</h4>
+      <div class="formula-box">Binary classification:     sigmoid   + binary_crossentropy
+Multi-class (one-hot):    softmax   + categorical_crossentropy
+Multi-class (int labels): softmax   + sparse_categorical_crossentropy
+Regression:               linear    + mse (or mae)</div>
+    </div>
+
+    <div class="card card-accent-green" style="margin-bottom:16px;">
+      <h4 style="color:var(--accent3);font-size:0.8rem;text-transform:uppercase;font-family:'Syne',sans-serif;letter-spacing:0.06em;margin-bottom:10px;">CNN — Minimal Working Example</h4>
+      <div class="code-block"><span class="cm"># Build → Compile → Fit (the 3 essential steps)</span>
+model = keras.<span class="cls">Sequential</span>([
+    layers.<span class="fn">Conv2D</span>(<span class="num">32</span>, (<span class="num">3</span>,<span class="num">3</span>), activation=<span class="str">'relu'</span>, input_shape=(<span class="num">64</span>,<span class="num">64</span>,<span class="num">3</span>)),
+    layers.<span class="fn">MaxPooling2D</span>(<span class="num">2</span>,<span class="num">2</span>),
+    layers.<span class="fn">Conv2D</span>(<span class="num">64</span>, (<span class="num">3</span>,<span class="num">3</span>), activation=<span class="str">'relu'</span>),
+    layers.<span class="fn">GlobalAveragePooling2D</span>(),           <span class="cm"># modern: no Flatten+Dense</span>
+    layers.<span class="fn">Dense</span>(num_classes, activation=<span class="str">'softmax'</span>)
+])
+model.<span class="fn">compile</span>(optimizer=<span class="str">'adam'</span>, loss=<span class="str">'sparse_categorical_crossentropy'</span>,
+              metrics=[<span class="str">'accuracy'</span>])
+model.<span class="fn">fit</span>(X_train, y_train, epochs=<span class="num">30</span>, validation_split=<span class="num">0.2</span>)</div>
+    </div>
+
+    <div class="card card-accent-yellow" style="margin-bottom:16px;">
+      <h4 style="color:var(--accent4);font-size:0.8rem;text-transform:uppercase;font-family:'Syne',sans-serif;letter-spacing:0.06em;margin-bottom:10px;">Transfer Learning — Feature Extraction</h4>
+      <div class="code-block">base = keras.applications.<span class="fn">ResNet50</span>(weights=<span class="str">'imagenet'</span>, include_top=<span class="cls">False</span>)
+base.trainable = <span class="cls">False</span>                <span class="cm"># freeze ALL base layers</span>
+model = keras.<span class="cls">Sequential</span>([
+    base,
+    layers.<span class="fn">GlobalAveragePooling2D</span>(),
+    layers.<span class="fn">Dense</span>(num_classes, activation=<span class="str">'softmax'</span>)
+])
+<span class="cm"># Fine-tuning: set base.trainable = True, then re-freeze early layers</span>
+<span class="kw">for</span> layer <span class="kw">in</span> base.layers[:<span class="num">100</span>]:
+    layer.trainable = <span class="cls">False</span>
+model.<span class="fn">compile</span>(optimizer=keras.optimizers.<span class="fn">Adam</span>(<span class="num">1e-5</span>), ...)  <span class="cm"># LOW lr!</span></div>
+    </div>
+
+    <div class="card card-accent-pink" style="margin-bottom:16px;">
+      <h4 style="color:var(--accent2);font-size:0.8rem;text-transform:uppercase;font-family:'Syne',sans-serif;letter-spacing:0.06em;margin-bottom:10px;">EarlyStopping + ReduceLROnPlateau</h4>
+      <div class="code-block">callbacks = [
+    keras.callbacks.<span class="fn">EarlyStopping</span>(
+        monitor=<span class="str">'val_loss'</span>, patience=<span class="num">10</span>,
+        restore_best_weights=<span class="cls">True</span>),      <span class="cm"># ← don't forget this!</span>
+    keras.callbacks.<span class="fn">ReduceLROnPlateau</span>(
+        monitor=<span class="str">'val_loss'</span>, factor=<span class="num">0.5</span>, patience=<span class="num">5</span>)
+]</div>
+    </div>
+  </div>
+
+  <!-- THINGS TO REMEMBER -->
+  <div class="section">
+    <div class="section-title"><span class="num">R</span>Things to Remember</div>
+
+    <div class="quick-grid">
+      <div class="quick-card" style="border:1px solid rgba(255,179,71,0.3);">
+        <h4 style="color:var(--accent4)">🔢 Calculation Checklist</h4>
+        <ul>
+          <li>Write formula FIRST</li>
+          <li>Substitute values clearly</li>
+          <li>Show every step</li>
+          <li>Box the final answer</li>
+          <li>Check ⌊ floor ⌋ for dimensions</li>
+          <li>Don't forget +1 in CNN output formula</li>
+          <li>+1 per filter for bias in parameter count</li>
+        </ul>
+      </div>
+      <div class="quick-card" style="border:1px solid rgba(0,229,160,0.3);">
+        <h4 style="color:var(--accent3)">🧠 Scenario Strategy</h4>
+        <ul>
+          <li>Identify ALL requirements first</li>
+          <li>Recommend → Justify → Details</li>
+          <li>Mention specific model names (ResNet50, VGG16, BERT, YOLO)</li>
+          <li>Address speed vs accuracy tradeoff</li>
+          <li>Mention dataset size → transfer learning if small</li>
+          <li>Always connect to course concepts</li>
+        </ul>
+      </div>
+      <div class="quick-card" style="border:1px solid rgba(108,127,255,0.3);">
+        <h4>📐 CNN Quick Facts</h4>
+        <ul>
+          <li>'same' padding → output size = input size (stride=1)</li>
+          <li>'valid' padding → output shrinks</li>
+          <li>Pooling layers: 0 parameters</li>
+          <li>Flatten → Dropout → Dense pattern</li>
+          <li>ResNet: F(x) + x (not F(x) × x)</li>
+          <li>1×1 conv: changes channels, not spatial size</li>
+        </ul>
+      </div>
+      <div class="quick-card" style="border:1px solid rgba(255,107,157,0.3);">
+        <h4 style="color:var(--accent2)">⚡ Transformer Facts</h4>
+        <ul>
+          <li>BERT = Encoder, bidirectional</li>
+          <li>GPT = Decoder, autoregressive (left→right)</li>
+          <li>T5 = Encoder-Decoder (seq2seq, summarisation)</li>
+          <li>Positional encoding needed — no inherent order</li>
+          <li>Multi-head = multiple attention perspectives</li>
+          <li>Self-attention: all tokens attend to all tokens</li>
+        </ul>
+      </div>
+      <div class="quick-card" style="border:1px solid rgba(0,229,160,0.3);">
+        <h4 style="color:var(--accent3)">🎯 Object Detection</h4>
+        <ul>
+          <li>YOLO: one forward pass, real-time (45+ fps)</li>
+          <li>Faster R-CNN: two-stage, slower but accurate</li>
+          <li>IoU > 0.5 = correct detection</li>
+          <li>NMS removes duplicate boxes</li>
+          <li>mAP = mean of all class APs</li>
+          <li>U-Net: semantic segmentation (medical)</li>
+          <li>Mask R-CNN: instance segmentation</li>
+        </ul>
+      </div>
+      <div class="quick-card" style="border:1px solid rgba(255,179,71,0.3);">
+        <h4 style="color:var(--accent4)">🚨 Common Exam Mistakes</h4>
+        <ul>
+          <li>Using sigmoid in hidden layers (use ReLU)</li>
+          <li>Wrong loss function for output type</li>
+          <li>Forgetting <code>input_shape</code> in first layer</li>
+          <li>Forgetting the +1 in output dimension formula</li>
+          <li>Saying "more layers = always better"</li>
+          <li>Confusing overfitting and underfitting symptoms</li>
+          <li>Not justifying model choice in scenarios</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARCHITECTURE CHEAT SHEET -->
+  <div class="section">
+    <div class="section-title"><span class="num">A</span>Architecture Cheat Sheet</div>
+    <div class="table-wrap"><table class="compare-table">
+      <tr><th>Model</th><th>Type</th><th>Key Innovation</th><th>Best For</th></tr>
+      <tr><td>VGG16/19</td><td>CNN</td><td>Deep stacks of 3×3 filters</td><td>Baseline image classification</td></tr>
+      <tr><td>ResNet50/101</td><td>CNN</td><td>Residual skip connections</td><td>Deep image classification, feature extraction</td></tr>
+      <tr><td>EfficientNet</td><td>CNN</td><td>Compound scaling (depth+width+resolution)</td><td>Accuracy with fewer params</td></tr>
+      <tr><td>MobileNet</td><td>CNN</td><td>Depthwise separable convolutions</td><td>Mobile/edge deployment</td></tr>
+      <tr><td>Faster R-CNN</td><td>Detection</td><td>Region Proposal Network (RPN)</td><td>High-accuracy detection</td></tr>
+      <tr><td>YOLOv8</td><td>Detection</td><td>Single-pass regression</td><td>Real-time detection</td></tr>
+      <tr><td>U-Net</td><td>Segmentation</td><td>Encoder-decoder + skip connections</td><td>Medical semantic segmentation</td></tr>
+      <tr><td>Mask R-CNN</td><td>Segmentation</td><td>Faster R-CNN + mask branch</td><td>Instance segmentation</td></tr>
+      <tr><td>BERT</td><td>NLP Encoder</td><td>Bidirectional MLM pre-training</td><td>Classification, NER, Q&A</td></tr>
+      <tr><td>GPT</td><td>NLP Decoder</td><td>Autoregressive pre-training</td><td>Text generation</td></tr>
+      <tr><td>T5 / BART</td><td>NLP Enc-Dec</td><td>Text-to-text framework</td><td>Summarisation, translation</td></tr>
+      <tr><td>Vision Transformer (ViT)</td><td>Vision</td><td>Image patches as tokens</td><td>Large-scale image classification</td></tr>
+    </table></div>
+  </div>
+
+  <div class="alert alert-green" style="margin-top:32px;font-size:0.95rem;">
+    <strong>✓ Final minute:</strong> Write the CNN output formula and parameter formula on the first page of your answer booklet before you start. You'll thank yourself later. Good luck! 🎓
+  </div>
+
+</div>
+</div><!-- end quickreview page -->
+
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 5: FULL NOTES
+═══════════════════════════════════════════════════════ -->
+<div id="page-notes" class="page">
+<div class="container">
+  <div class="page-header">
+    <div class="page-label">Integrated Study Text</div>
+    <h1 class="page-title">Full <span>Notes</span></h1>
+    <p class="page-subtitle">The second pasted text, preserved as a dedicated reading page for quick revision and printing</p>
+  </div>
+
+  <div class="alert alert-blue">
+    <strong>Reading tip:</strong> This section keeps the full study text in one place so you can scroll, print, or copy from a single tab.
+  </div>
+
+  <div class="study-notes">
+    <pre>Advanced AI Programming (SDS 2414) Study Guide
+
+1. Standard Mathematical Notations and NN Fundamentals
+
+1.1 Standard Deep Learning Notation
+
+In the field of Deep Learning, rigorous adherence to standardized notation is essential for the clear communication of architectural designs and mathematical derivations. We define our variables as follows:
+
+Symbol	Definition
+(i)	Superscript denoting the i^{th} training example.
+[l]	Superscript denoting the l^{th} layer.
+m	Total number of training examples in the dataset.
+n_x	Input size (equivalent to n_h^{[0]}); dimension of the feature vector.
+n_y	Output size (number of classes).
+n_h^{[l]}	Number of hidden units in the l^{th} layer.
+L	Total number of layers in the network.
+X \in \mathbb{R}^{n_x \times m}	Input matrix; training examples are represented as column vectors.
+Y \in \mathbb{R}^{n_y \times m}	Label matrix for the entire dataset.
+W^{[l]}	Weight matrix for the l^{th} layer; maps n_h^{[l-1]} units to n_h^{[l]} units.
+b^{[l]}	Bias vector for the l^{th} layer.
+a^{[l]}	Activation vector of the l^{th} layer; note that a^{[L]} = \hat{y}.
+
+1.2 Forward Propagation Equations
+
+The state of a hidden unit j at layer [l] is computed by applying an activation function to the weighted sum of activations from the previous layer: a^{[l]}_j = g^{[l]}\left(\sum_k w^{[l]}_{jk} a^{[l-1]}_k + b^{[l]}_j\right) = g^{[l]}(z^{[l]}_j) For the final output of a multi-class network, we use a vectorized softmax operation: \hat{y}^{(i)} = \text{softmax}(W_{hh} + b_2)
+
+1.3 Neural Network Representations
+
+Architectural diagrams are categorized into two styles based on their pedagogical or engineering utility:
+
+* Comprehensive Representation: Visualizes every node and edge. This is invaluable for debugging and understanding specific connectivity, such as dense vs. sparse connections. While W and b parameters are typically omitted for clarity, they reside on the edges.
+* Simplified Representation: Layers are represented as single blocks or columns. This &quot;black-box&quot; approach is preferred for high-level research publications where the focus is on the macro-architecture rather than individual scalar operations.
+
+
+--------------------------------------------------------------------------------
+
+
+2. Supervised Learning: Binary Classification &amp; Logistic Regression
+
+2.1 Problem Formulation: Cat vs. Non-Cat
+
+To process an image (e.g., 64 \times 64 pixels), we treat the three RGB color channels as separate matrices. To form the input n_h^{[0]}, these matrices are &quot;unrolled&quot; into a single feature vector x: n_x = 64 \times 64 \times 3 = 12,288 The objective is to train a classifier that maps x to y \in \{0, 1\}.
+
+2.2 The Sigmoid Activation
+
+The sigmoid function \sigma(z) = \frac{1}{1 + e^{-z}} provides a probabilistic constraint between [0, 1].
+
+* z \to \infty: \sigma(z) approaches 1 (high probability of class 1).
+* z \to -\infty: \sigma(z) approaches 0 (high probability of class 0).
+* z = 0: \sigma(z) = 0.5 (the decision threshold).
+
+2.3 Cost and Loss Functions
+
+We differentiate between the Loss (L), which measures error on a single example, and the Cost (J), which is the average error over m examples.
+
+* L2 Loss: While intuitive (0.5(\hat{y}-y)^2), it can lead to non-convex optimization problems in logistic regression.
+* Cross-Entropy Loss (J_{CE}): Defined as -(y \log(\hat{y}) + (1-y)\log(1-\hat{y})). It provides a steeper gradient when the model is confidently wrong.
+* Total Cost: J(w, b) = \frac{1}{m} \sum_{i=1}^m L(\hat{y}^{(i)}, y^{(i)}).
+
+2.4 Linear Classifier Optimization with Tunable \theta
+
+In specific scenarios, such as the band-like structure observed in [SOURCE_IMAGE_4], we introduce a tunable parameter \theta into the activation: \sigma_{\theta}(x) = \frac{1}{1 + \exp(-\theta x)}.
+
+* Significance of \theta: It controls the &quot;hardness&quot; of the decision boundary. A higher \theta creates a steeper transition, narrowing the margin width of the C_1 region.
+* Assumed Value: \theta is frequently assumed to be 1 to simplify the gradient calculations, assuming the input features x have been normalized to a suitable range.
+
+Implementation of Gradient Descent (NumPy):
+
+import numpy as np
+
+def gradient_descent_step(X, y, w, w0, theta, lr):
+    m = X.shape[1]
+    # Linear combination
+    z = theta * (np.dot(w.T, X) + w0)
+    # Activation
+    h = 1 / (1 + np.exp(-z))
+    
+    # Gradients with respect to the error function E(p)
+    # dE/dw = theta * (h - y) * x
+    dw = (theta / m) * np.dot(X, (h - y).T)
+    dw0 = (theta / m) * np.sum(h - y)
+    
+    # Parameter updates
+    w = w - lr * dw
+    w0 = w0 - lr * dw0
+    return w, w0
+
+
+
+--------------------------------------------------------------------------------
+
+
+3. Advanced Optimization and AutoML
+
+3.1 Metaheuristic Optimization
+
+For high-dimensional search spaces where gradients are unavailable or the landscape is non-convex:
+
+Feature	Genetic Algorithms (GA)	Particle Swarm Optimization (PSO)
+Inspiration	Darwinian Evolution.	Collective behavior (flocking).
+Search Logic	Discrete jumps via recombination.	Velocity-based continuous movement.
+Key Operators	Selection, Crossover, Mutation.	P_{best} (personal) and G_{best} (global).
+
+3.2 Genetic Algorithm Mechanics: Update Rule
+
+The GA update rule is an iterative process:
+
+1. Selection: Use a fitness function to filter the top-performing chromosomes (parameters).
+2. Crossover: Combine parent attributes (e.g., w_{offspring} = \alpha w_{p1} + (1-\alpha) w_{p2}).
+3. Mutation: Introduce stochastic perturbations (e.g., w = w + \mathcal{N}(0, \epsilon)) to prevent convergence to local optima.
+
+3.3 AutoML: Neural Architecture Search (NAS)
+
+NAS automates the design of network topologies. However, using libraries like Keras Tuner or Auto-Keras presents distinct challenges:
+
+* HyperModel Complexity: Implementing a custom HyperModel subclass requires defining a rigid build method that often limits architectural flexibility.
+* Search Algorithm Limitations: Default Bayesian or Random search algorithms can be computationally prohibitive for large datasets without specialized hardware.
+* Search Space Constraints: Defining the range for &quot;number of layers&quot; or &quot;units per layer&quot; requires significant domain expertise to avoid an explosion of the search space.
+
+
+--------------------------------------------------------------------------------
+
+
+4. Natural Language Processing (NLP)
+
+4.1 spaCy Pipeline
+
+spaCy converts raw text into a Doc object through a serialized pipeline:
+
+1. Tokenization: Segmenting text into tokens (words/punctuation).
+2. POS Tagging: Assigning grammatical categories.
+3. Dependency Parsing: Mapping the syntactic structure.
+4. NER: Identifying spans of text belonging to categories like PERSON or GPE.
+
+4.2 Implementation: Named Entity Recognition
+
+import spacy
+
+nlp = spacy.load(&quot;en_core_web_sm&quot;)
+raw_text = &quot;Elon Musk is the CEO of Tesla, and he recently visited Berlin.&quot;
+doc = nlp(raw_text)
+
+# Extract and print entities
+for ent in doc.ents:
+    print(f&quot;Entity: {ent.text:10} | Label: {ent.label_}&quot;)
+
+
+4.3 Transformer Architecture: &quot;Attention is All You Need&quot;
+
+Transformers utilize Self-Attention to capture long-range dependencies in parallel, bypassing the sequential bottleneck of RNNs.
+
+High-Level Transformer Layer (Keras):
+
+from tensorflow.keras import layers
+
+def transformer_encoder(inputs, head_size, num_heads, ff_dim, dropout=0):
+    # Multi-head attention and Normalization
+    x = layers.MultiHeadAttention(key_dim=head_size, num_heads=num_heads)(inputs, inputs)
+    x = layers.Dropout(dropout)(x)
+    res = x + inputs
+    x = layers.LayerNormalization(epsilon=1e-6)(res)
+    
+    # Feed Forward and Normalization
+    x = layers.Dense(ff_dim, activation=&quot;relu&quot;)(x)
+    x = layers.Dense(inputs.shape[-1])(x)
+    x = layers.Dropout(dropout)(x)
+    return layers.LayerNormalization(epsilon=1e-6)(x + res)
+
+
+
+--------------------------------------------------------------------------------
+
+
+5. Generative AI: VAEs and GANs
+
+5.1 VAEs vs. Traditional Autoencoders
+
+Traditional autoencoders are deterministic, mapping input to a single point in latent space. VAEs are stochastic; they map inputs to the parameters of a distribution (mean \mu, variance \sigma^2). This ensures the latent space is continuous, allowing for meaningful interpolation and generation.
+
+5.2 Mathematical Derivation: ELBO
+
+To train a VAE, we maximize the Evidence Lower Bound (ELBO). Starting with the log-likelihood of data x: \log p(x) = \log \int p(x,z) dz Introduce an approximate posterior q(z|x): \log p(x) = \log \int q(z|x) \frac{p(x,z)}{q(z|x)} dz By Jensen’s Inequality (\log \mathbb{E}[X] \geq \mathbb{E}[\log X]): \log p(x) \geq \mathbb{E}_{q(z|x)} [\log \frac{p(x,z)}{q(z|x)}] Expanding this leads to the ELBO objective: \text{ELBO} = \mathbb{E}_{q(z|x)}[\log p(x|z)] - KL(q(z|x) || p(z))
+
+* Term 1: The Reconstruction Term (maximizing the likelihood of x given z).
+* Term 2: The KL Divergence (regularizing the latent distribution against a prior, usually \mathcal{N}(0, I)).
+
+
+--------------------------------------------------------------------------------
+
+
+6. Backpropagation and Hidden Layer Math
+
+6.1 Backpropagation: The Chain Rule
+
+Using the architecture in [SOURCE_IMAGE_5], we derive the error gradient \delta for the output node y: \delta = \frac{\partial E(\theta)}{\partial a} = \frac{\partial E(\theta)}{\partial y} \cdot \frac{\partial y}{\partial a} Since y = \sigma(a), then \frac{\partial y}{\partial a} = \sigma&#x27;(a). Thus: \delta = \sigma&#x27;(a) \frac{\partial E(\theta)}{\partial y}
+
+6.2 Hidden Node Gradients
+
+For a hidden node i, the partial derivative \delta_i = \frac{\partial E(\theta)}{\partial a_i} is calculated by propagating the output error back through the weights v_i: \delta_i = \delta v_i \sigma&#x27;(a_i)
+
+def compute_hidden_gradients(output_delta, weight_v, activation_input_a_i):
+    # Partial derivative of activation: sigma&#x27;(a_i)
+    # Assuming sigmoid derivative: sigma(a_i) * (1 - sigma(a_i))
+    s = 1 / (1 + np.exp(-activation_input_a_i))
+    sig_deriv = s * (1 - s)
+    
+    # Backpropagate delta through weight v_i
+    return output_delta * weight_v * sig_deriv
+
+
+6.3 CNN Output Dimensions
+
+For a convolutional layer with input n, padding p, filter f, and stride s: \text{Output Dimension} = \lfloor \frac{n + 2p - f}{s} + 1 \rfloor
+
+
+--------------------------------------------------------------------------------
+
+
+7. Reinforcement Learning (RL)
+
+7.1 Core Concepts
+
+* Policy (\pi): A mapping from states to actions, \pi(s) \to a.
+* Exploration-Exploitation: The dilemma between searching for new high-reward trajectories (exploration) and leveraging known high-reward actions (exploitation).
+
+7.2 Optimal Policy Logic
+
+Based on [SOURCE_IMAGE_6], the optimal policy \pi^* is the one that maximizes the expected discounted cumulative reward: \pi^*(s) = \arg \max_a \sum_{t=0}^{\infty} \gamma^t R_t Where R is the reward, S is the state, and \gamma \in [0, 1] is the discount factor.
+
+
+--------------------------------------------------------------------------------
+
+
+8. AI Ethics, Deployment, and Explainability
+
+8.1 AI Fairness with FairML
+
+FairML attributes importance to features based on Ranking Feature Importance. It measures how the model&#x27;s fairness metrics (like predictive parity or equalized odds) shift when a feature&#x27;s values are perturbed.
+
+from fairml import audit_model
+from sklearn.svm import SVC
+from sklearn.model_selection import GridSearchCV
+
+# 1. Hyperparameter Tuning for SVM (Compulsory Implementation)
+param_grid = {&#x27;C&#x27;: [0.1, 1, 10], &#x27;kernel&#x27;: [&#x27;rbf&#x27;, &#x27;linear&#x27;]}
+grid = GridSearchCV(SVC(), param_grid, refit=True)
+grid.fit(X_train, y_train)
+
+# 2. Audit for Fairness
+# FairML quantifies the contribution of each feature to the model&#x27;s output
+total_mid, _ = audit_model(grid.predict, X_train)
+print(total_mid.feature_importances)
+
+
+8.2 Deployment and Optimization
+
+* Quantization: Converting 32-bit floats to 8-bit integers to reduce memory footprint.
+* Pruning: Eliminating weights with near-zero values to increase inference speed.
+* ONNX/TFLite: Standards for model portability across heterogeneous hardware.
+
+
+--------------------------------------------------------------------------------
+
+
+9. Exam Preparation: Summary Checklist
+
+Category	Compulsory Items
+Implementations	spaCy NER, FairML Audit, GridSearchCV for SVM, Keras VAE Encoder.
+Derivations	ELBO (Jensen&#x27;s Inequality), GA Update (Selection/Crossover/Mutation), Hidden node \delta_i.
+Concepts	Tunable \theta in Sigmoid, AutoML search space challenges, NAS definition.
+CNN Reference	Output dimension formula: \lfloor (n + 2p - f)/s + 1 \rfloor.
+</pre>
+  </div>
+</div>
+</div><!-- end notes page -->
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    event.target.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function toggleAnswer(btn) {
+    const block = btn.closest('.question-block');
+    const answer = block.querySelector('.answer-section');
+    const hidden = answer.style.display === 'none';
+    answer.style.display = hidden ? 'block' : 'none';
+    btn.textContent = hidden ? 'Hide Answer' : 'Show Answer';
+    btn.classList.toggle('revealed', hidden);
+  }
+</script>
+</body>
+</html>
